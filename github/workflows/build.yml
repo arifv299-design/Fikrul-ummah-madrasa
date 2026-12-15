@@ -1,0 +1,26 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -q madrasa.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Build
+        working-directory: madrasa
+        run: ./setup.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: madrasa-apk
+          path: madrasa/build/app/outputs/flutter-apk/app-release.apk
