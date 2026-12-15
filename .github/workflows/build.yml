@@ -1,31 +1,17 @@
 
-name: Build APK
-on:
-  workflow_dispatch:
-  push:
-    branches: [main, master]
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Unzip project
-        run: unzip -q madrasa.zip
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
       - name: Build APK
         run: |
           cd $(dirname $(find . -name pubspec.yaml | head -1))
           flutter create . --platforms=android
           flutter pub get
+          cat >> android/build.gradle <<'EOF'
+
+          subprojects {
+              afterEvaluate { p ->
+                  if (p.hasProperty('android')) {
+                      p.android.compileSdkVersion 36
+                  }
+              }
+          }
+          EOF
           flutter build apk --release
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-release
-          path: '**/build/app/outputs/flutter-apk/app-release.apk'
