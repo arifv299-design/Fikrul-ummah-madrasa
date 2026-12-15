@@ -34,9 +34,9 @@ jobs:
           }
           EOF
           flutter build apk --release || true
+      - name: Find APK
+        run: find . -name "*.apk" -type f
       - uses: actions/upload-artifact@v4
         with:
           name: app-release
-          path: |
-            **/build/app/outputs/flutter-apk/*.apk
-            **/build/app/outputs/apk/release/*.apk
+          path: '**/*.apk'
